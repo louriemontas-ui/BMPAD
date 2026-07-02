@@ -1,0 +1,92 @@
+<?php
+session_start();
+
+// Vérifier connexion
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+// Connexion BDD
+require_once __DIR__ . '/includes/db.php';
+
+// Récupérer les stats
+$stats = [
+    'actualites' => $pdo->query("SELECT COUNT(*) FROM actualites")->fetchColumn(),
+    'projets' => $pdo->query("SELECT COUNT(*) FROM projets")->fetchColumn(),
+    'appels' => $pdo->query("SELECT COUNT(*) FROM appels_offres")->fetchColumn(),
+    'messages' => $pdo->query("SELECT COUNT(*) FROM messages_contact WHERE lu = 0")->fetchColumn(),
+];
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - BMPAD Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark px-4">
+        <a class="navbar-brand" href="#">🔐 BMPAD Admin</a>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white">👤 <?php echo htmlspecialchars($_SESSION['username']); ?></span>
+            <a href="logout.php" class="btn btn-outline-light btn-sm">Déconnexion</a>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-2 bg-light sidebar p-3" style="min-height:100vh;">
+                <ul class="nav flex-column gap-2">
+                    <li class="nav-item"><a href="dashboard.php" class="nav-link active">📊 Tableau de bord</a></li>
+                    <li class="nav-item"><a href="gestion/actualites.php" class="nav-link">📰 Actualités</a></li>
+                    <li class="nav-item"><a href="gestion/projets.php" class="nav-link">🏗️ Projets</a></li>
+                    <li class="nav-item"><a href="gestion/appels-offres.php" class="nav-link">📋 Appels d'offres</a></li>
+                    <li class="nav-item"><a href="gestion/publications.php" class="nav-link">📚 Publications</a></li>
+                    <li class="nav-item"><a href="gestion/messages.php" class="nav-link">✉️ Messages</a></li>
+                    <li class="nav-item"><a href="../public/index.php" class="nav-link">🌐 Voir le site</a></li>
+                </ul>
+            </nav>
+            
+            <main class="col-md-10 p-4">
+                <h1 class="mb-4">Tableau de bord</h1>
+                <div class="row g-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5>Actualités</h5>
+                                <h2><?php echo $stats['actualites']; ?></h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5>Projets</h5>
+                                <h2><?php echo $stats['projets']; ?></h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body">
+                                <h5>Appels d'offres</h5>
+                                <h2><?php echo $stats['appels']; ?></h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-danger text-white">
+                            <div class="card-body">
+                                <h5>Nouveaux messages</h5>
+                                <h2><?php echo $stats['messages']; ?></h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
